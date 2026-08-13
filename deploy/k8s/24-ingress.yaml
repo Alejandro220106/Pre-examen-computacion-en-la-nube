@@ -1,0 +1,45 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cafeboreal-api
+  namespace: cafeboreal
+  annotations:
+    # Path-based routing sin rewrite: cada API ya monta bajo /api/<name>/*
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - path: /api/catalog
+            pathType: Prefix
+            backend:
+              service:
+                name: catalog-api
+                port: { number: 80 }
+          - path: /api/customers
+            pathType: Prefix
+            backend:
+              service:
+                name: customers-api
+                port: { number: 80 }
+          - path: /api/orders
+            pathType: Prefix
+            backend:
+              service:
+                name: orders-api
+                port: { number: 80 }
+    # Fallback sin host — útil cuando el Ingress se accede por IP directamente
+    - http:
+        paths:
+          - path: /api/catalog
+            pathType: Prefix
+            backend: { service: { name: catalog-api,   port: { number: 80 } } }
+          - path: /api/customers
+            pathType: Prefix
+            backend: { service: { name: customers-api, port: { number: 80 } } }
+          - path: /api/orders
+            pathType: Prefix
+            backend: { service: { name: orders-api,    port: { number: 80 } } }

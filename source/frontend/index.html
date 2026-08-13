@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3e2723">
+  <title>Café Boreal — Panel Admin</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ctext y='16' font-size='16'%3E☕%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">☕ Café Boreal <span class="tag">Admin</span></div>
+    <nav>
+      <a href="#productos" data-tab="productos">Productos</a>
+      <a href="#pedidos"   data-tab="pedidos">Pedidos</a>
+      <a href="#clientes"  data-tab="clientes">Clientes</a>
+      <a href="#legado"    data-tab="legado">Legado</a>
+      <a href="#about"     data-tab="about">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Productos -->
+    <section id="tab-productos" class="tab">
+      <h1>Productos</h1>
+      <div class="toolbar">
+        <button id="btn-nuevo-producto" class="primary">＋ Nuevo</button>
+        <input id="filtro-productos" placeholder="Filtrar por nombre/SKU…">
+      </div>
+      <div id="lista-productos" class="cards"></div>
+    </section>
+
+    <!-- Pedidos -->
+    <section id="tab-pedidos" class="tab" hidden>
+      <h1>Pedidos</h1>
+      <div class="toolbar">
+        <button id="btn-nuevo-pedido" class="primary">＋ Nuevo pedido</button>
+        <select id="filtro-estado">
+          <option value="">Todos los estados</option>
+          <option>nuevo</option><option>pagado</option><option>enviado</option>
+          <option>entregado</option><option>cancelado</option>
+        </select>
+      </div>
+      <table id="tabla-pedidos">
+        <thead><tr><th>#</th><th>Cliente</th><th>Estado</th><th>Total</th><th>Fecha</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Clientes -->
+    <section id="tab-clientes" class="tab" hidden>
+      <h1>Clientes <small>(identidad EN CLARO — cifrada en BD)</small></h1>
+      <div class="toolbar">
+        <button id="btn-nuevo-cliente" class="primary">＋ Nuevo</button>
+      </div>
+      <table id="tabla-clientes">
+        <thead><tr><th>#</th><th>Nombre</th><th>Email</th><th>Identidad</th><th>Teléfono</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Legado -->
+    <section id="tab-legado" class="tab" hidden>
+      <h1>Inventario legado <small>(MariaDB, /legacy/inventory)</small></h1>
+      <p>Comparación de existencias del inventario legado vs stock del catálogo (microservicio).</p>
+      <table id="tabla-legado">
+        <thead><tr><th>SKU</th><th>Producto</th><th>Ubicación</th><th>Existencias (legado)</th><th>Stock (catálogo)</th><th>Δ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- About -->
+    <section id="tab-about" class="tab" hidden>
+      <h1>Sobre Café Boreal</h1>
+      <p>Panel administrativo para el sistema de gestión de <strong>Café Boreal S.R.L.</strong>, MiPyME cafetera.</p>
+      <p>Práctica integradora ITI-522 — Computación en la Nube, profesor Andrés Joseph Jimenez Leandro.</p>
+      <p>Equipo: <strong>Luis Alejandro Arce Araya</strong> · <strong>Jose Andrés Solis Gamboa</strong>.</p>
+      <blockquote class="frase">
+        Frase única antifraude:<br>
+        <code>Café Boreal ITI-522 — Arce &amp; Solis — 13/08/2026</code>
+      </blockquote>
+      <p><small>Backend: Node.js/Express en k3s · Persistencia: PostgreSQL + MariaDB · Proxy: Nginx TLS · Observabilidad: Prometheus + Loki + Grafana.</small></p>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-content">
+      <button class="close" onclick="closeModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

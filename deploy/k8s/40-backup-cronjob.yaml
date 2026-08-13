@@ -1,0 +1,60 @@
+# CronJob de backup diario dentro del cluster.
+# Alternativa complementaria al backup.sh manual: corre pg_dump y guarda el
+# resultado en el PVC del propio Postgres (subcarpeta /var/lib/postgresql/data/backups).
+# NOTA: para persistir fuera del cluster (mejor práctica) sacar el dump con el
+# script host `backup.sh` y este CronJob es solo evidencia de automatización.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-backup
+  namespace: cafeboreal
+spec:
+  schedule: "0 3 * * *"          # 03:00 diario
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext: { runAsNonRoot: true, runAsUser: 999, fsGroup: 999 }
+          containers:
+            - name: pg-dump
+              image: postgres:16-alpine
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef: { name: postgres-credentials, key: POSTGRES_PASSWORD }
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -e
+                  ts=$(date +%Y%m%d-%H%M%S)
+                  out=/backups/cafeboreal_${ts}.sql.gz
+                  mkdir -p /backups
+                  echo "[cronjob] Dumping to $out"
+                  pg_dump -h postgres -U cafeboreal -d cafeboreal \
+                          --clean --if-exists --no-owner --no-acl \
+                          | gzip -9 > "$out"
+                  echo "[cronjob] Rotando (keep 7)..."
+                  ls -1t /backups/cafeboreal_*.sql.gz | tail -n +8 | xargs -r rm -v
+                  ls -lh /backups/cafeboreal_*.sql.gz
+              volumeMounts:
+                - { name: backups, mountPath: /backups }
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: postgres-backups
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-backups
+  namespace: cafeboreal
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 2Gi } }
+  storageClassName: local-path

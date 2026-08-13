@@ -1,0 +1,45 @@
+# Certificados y secretos (NUNCA commitear)
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+!deploy/nginx/README.md
+deploy/nginx/certs/
+deploy/**/secret-*.yaml
+!deploy/**/secret-*.example.yaml
+
+# Backups
+deploy/backup/dumps/
+*.sql.gz
+*.dump
+
+# Node / JS
+node_modules/
+dist/
+build/
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editores
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# VM artifacts (nunca en git, van al entregable aparte)
+*.vhdx
+*.vmdk
+*.ova
+*.iso

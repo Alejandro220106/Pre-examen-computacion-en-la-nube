@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apis-config
+  namespace: cafeboreal
+data:
+  # Configuración compartida por las 3 APIs. Sin secretos (van en Secrets aparte).
+  DB_HOST: "postgres.cafeboreal.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "cafeboreal"
+  DB_USER: "cafeboreal"
+  PORT: "3000"
+  NODE_ENV: "production"

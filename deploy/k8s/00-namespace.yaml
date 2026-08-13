@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cafeboreal
+  labels:
+    project: cafe-boreal
+    course: iti-522
